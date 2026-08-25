@@ -1,74 +1,61 @@
 ---
 name: project-onboarding
-description: Use when a developer asks how to set up, run, or understand this Next.js project, including questions about installation, MariaDB, Prisma, Docker, authentication, or the project structure.
+description: Use this skill when a developer asks how to set up, run, or understand this Next.js project. Use for onboarding questions such as "โปรเจกต์นี้ตั้งค่าอย่างไร", "เริ่มรันยังไง", "ใช้ stack อะไร", or Docker/Prisma setup questions from someone new to the codebase.
+compatibility: Node.js 22+, npm, Git, MariaDB
 license: MIT
-compatibility: Next.js App Router, TypeScript, Tailwind CSS, Prisma, MariaDB, Docker
 metadata:
-  audience: developers
-  language: Thai
-  workflow: project-onboarding
+  author: Akenarin Komkoon
+  version: "4.0.0"
 ---
 
-# Project Onboarding
+# Project Onboarding Skill
 
-ช่วย developer ตั้งค่า รัน และทำความเข้าใจโปรเจกต์ Next.js นี้ โดยให้คำแนะนำเป็นภาษาไทยอย่างกระชับและอ้างอิงโครงสร้างจริงของ repository
+ช่วย developer ใหม่เข้าใจ project นี้จาก clone ไปจนรัน local ได้ โดยต้องอ้างอิงจากไฟล์จริงใน repo ก่อนตอบ
 
-## ภาพรวม
+## Gotchas
 
-โปรเจกต์ใช้ Next.js App Router, React, TypeScript, Tailwind CSS v4, shadcn/ui, Prisma ORM กับ MariaDB, better-auth และ Zustand
+- ห้ามเดา script ที่ไม่มีใน `package.json`
+- ห้ามใช้คำสั่ง database destructive ระหว่าง onboarding เช่น `npx prisma db push`, `npx prisma migrate deploy`, `npx prisma migrate dev`
+- ถ้าพูดถึง Docker ต้องตรวจทั้ง `Dockerfile` และ `next.config.ts`
 
-## ขั้นตอนการตั้งค่า
+## Setup Step
 
-1. ติดตั้ง Node.js และ npm รวมถึง Docker หากจะใช้ MariaDB ใน container
-2. ติดตั้ง dependencies
-3. ตั้งค่า `DATABASE_URL` ในไฟล์ `.env`
-4. สร้าง Prisma Client
-5. เตรียมฐานข้อมูล MariaDB และรัน migration/seed เมื่อมีไฟล์ migration หรือ seed ที่ต้องใช้
-6. ตรวจสอบโค้ดแล้วเริ่ม development server
+ให้้ตรวจและรัน script นี้ก่อน `.agents/skills/project-boarding/scripts/check-onboarding.sh`
+ถ้ารัน script ไม่ได้ ให้ตรวจเอง​:
+- `package.json`
+- `.env.example`
+- `prisma/schema.json`
+- `Dockerfile`
+- `next.config.ts`
 
-## คำสั่งที่ใช้บ่อย
+สำหรับ onboarding ทั่วไป ให้แนะนำเฉพาะคำสั่งเหล่านี้ที่ปลอดภัย:
 
 ```bash
 npm install
+cp .env.example .env
 npx prisma generate
 npm run lint
-npx tsc --noEmit
 npm run dev
 ```
 
-เปิดแอปที่ `http://localhost:3000`
+**ถ้า user ถามเรื่อง database setup หรือ seed data โดยตรง ให้อ่านไฟล์นี้** `references/database-setup.md`
 
-เมื่อต้องสร้างหรืออัปเดต schema ให้รันคำสั่งที่เหมาะสม เช่น:
+## Project gotchas
 
-```bash
-npx prisma migrate dev --name <migration-name>
-npx prisma db seed
-```
+อ่านรายละเอียดเพิ่มที่ `references/project-notes.md`
 
-## โครงสร้างสำคัญ
+- Next.js App Router + TypeScript
+- Prisma ใช้ custom output ไปที่ `generated/prisma`
+- Prisma Client import จาก generated path ไม่ใช่ `@prisma/client`
+- Dockerfile อาจใช้ `.next/standalone`; ต้องมี `output: "standalone"` ใน `next.config.ts`
+- UI หลักเป็นภาษาไทย
 
-- `src/app/`: หน้าและ route ของ Next.js App Router
-- `src/components/`: shared UI components
-- `src/lib/`: authentication, Prisma, Zustand และ utilities
-- `prisma/schema.prisma`: Prisma schema
-- `generated/prisma/`: ตำแหน่ง generated Prisma Client
-- `Prompt/`: เอกสาร specification ภาษาไทย ไม่ใช่ source code ที่รันโดยตรง
+## Output format
 
-## ข้อควรระวัง
+ถ้าถามเกี่ยวกับ setup หรือตั้งค่าโปรเจกต์ ให้ใช้ template ใน `assets/templates/setup-table.md` เท่านั้น
 
-- ไฟล์ `.env` ต้องมี `DATABASE_URL` ที่เชื่อมต่อ MariaDB ได้
-- หลังติดตั้ง dependencies หรือแก้ Prisma schema ให้รัน `npx prisma generate`
-- Prisma Client ของโปรเจกต์นี้ generate ไปที่ `generated/prisma/` ไม่ใช่ `node_modules/.prisma`
-- อย่าสั่ง `docker-compose exec app` เว้นแต่มี service `app` ใน compose configuration ของผู้ใช้
-- หากไม่มี migration หรือ seed ที่พร้อมใช้ ให้ตรวจ `prisma/` และเอกสารใน `docs/` ก่อนแนะนำคำสั่งฐานข้อมูล
-
-## รูปแบบคำตอบ
-
-เมื่อถูกเรียกใช้ ให้ตอบตามลำดับนี้:
-
-1. ภาพรวมสั้น ๆ
-2. ตารางขั้นตอนการ setup
-3. คำสั่งที่ต้องรัน
-4. ข้อควรระวังและปัญหาที่พบบ่อย
-
-ใช้คำสั่งและเส้นทางที่ตรวจสอบแล้วจาก repository ปัจจุบัน หลีกเลี่ยงการสมมติว่ามีไฟล์หรือ Docker service ที่ไม่มีอยู่จริง
+ต้องมีอย่างน้อย:
+- ภาพรวมสั้น ๆ
+- ตารางขั้นตอน setup
+- คำสั่งที่ต้องรัน
+- ข้อควรระวังของ repo นี้

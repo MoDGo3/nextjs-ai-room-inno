@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Prompt, Roboto, Lora } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
 import "../globals.css";
 
 export const instant = false;
@@ -35,6 +36,7 @@ export default function AdminLayout({
     >
       <body className="min-h-screen bg-muted/30">
         {children}
+        <Toaster richColors position="top-center" />
       </body>
     </html>
   );

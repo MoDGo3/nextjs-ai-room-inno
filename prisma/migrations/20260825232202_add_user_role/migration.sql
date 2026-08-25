@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `order_items` ADD COLUMN `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3);
+
+-- AlterTable
+ALTER TABLE `user` ADD COLUMN `role` TEXT NULL;

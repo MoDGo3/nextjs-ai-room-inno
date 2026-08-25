@@ -9,7 +9,7 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
         autoSignIn: false,
-        requireEmailVerification: true,
+        // requireEmailVerification: true, // TODO: เปิดเมื่อตั้งค่า SMTP email provider แล้ว
         minPasswordLength: 8
     },
     rateLimit: {

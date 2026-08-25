@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 import DashboardClient from "./dashboard-client";
 
 export const instant = false;
 
 export default async function AdminDashboardPage() {
   const session = await auth.api.getSession({
-    headers: new Headers(),
+    headers: await headers(),
   });
 
   if (!session || (session.user as { role?: string }).role !== "admin") {

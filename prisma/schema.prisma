@@ -14,6 +14,7 @@ model User {
   email         String
   emailVerified Boolean   @default(false)
   image         String?   @db.Text
+  role          String?   @db.Text
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
@@ -35,7 +36,7 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
-  @@index([userId(length: 191)])
+  @@index([userId])
   @@map("session")
 }
 
@@ -55,7 +56,7 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
-  @@index([userId(length: 191)])
+  @@index([userId])
   @@map("account")
 }
 
@@ -71,15 +72,87 @@ model Verification {
   @@map("verification")
 }
 
-model Product {
-  id        String   @id
-  name      String   @db.Text
-  price     Decimal  @db.Decimal(10, 2)
-  picture   String   @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model RateLimit {
+  key         String @id
+  count       Int
+  lastRequest BigInt
 
-  @@map("product")
+  @@map("rate_limit")
+}
+
+enum OrderStatus {
+  delivered
+  received
+  processing
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String?   @db.VarChar(255)
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int           @id @default(autoincrement())
+  name        String?       @db.VarChar(255)
+  description String?       @db.Text
+  price       Float?
+  categoryId  Int?           @map("category_id")
+  category    Category?     @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+  images      ProductImage[]
+
+  @@map("products")
+}
+
+model Customer {
+  id      Int     @id @default(autoincrement())
+  name    String? @db.VarChar(255)
+  address String? @db.VarChar(500)
+  phone   String? @db.VarChar(20)
+  orders  Order[]
+
+  @@map("customers")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  date        DateTime?
+  customerId  Int?           @map("customer_id")
+  customer    Customer?   @relation(fields: [customerId], references: [id])
+  status      OrderStatus?
+  totalAmount Float?         @map("total_amount")
+  items       OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int      @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int      @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  imageName String   @map("image_name") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([productId])
+  @@map("product_images")
 }
 
 model MeterReading {

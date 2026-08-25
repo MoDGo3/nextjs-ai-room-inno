@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import type { MeterReadingPoint } from "@/lib/wattvision-types";
 
-export const dynamic = "force-dynamic";
-
 const METER_ID = "METER-001";
 
 export async function GET(
